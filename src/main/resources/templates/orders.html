@@ -1,0 +1,103 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đơn hàng của tôi - TQM Store</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link href="/css/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+      <div class="container">
+        <a class="navbar-brand" href="/">TQM Store</a>
+        <div class="ms-auto d-flex gap-2">
+          <a class="btn btn-outline-light btn-sm" href="/products">Sản phẩm</a>
+          <a class="btn btn-light btn-sm" href="/cart">Giỏ hàng</a>
+        </div>
+      </div>
+    </nav>
+
+    <div class="container py-4" id="ordersApp">
+      <h2 class="mb-4">Đơn hàng của tôi</h2>
+
+      <div v-if="loading" class="text-center py-5">
+        <div class="spinner-border"></div>
+      </div>
+
+      <div v-if="errorMessage" class="alert alert-danger">
+        {{ errorMessage }}
+      </div>
+
+      <div v-if="!loading && orders.length === 0" class="alert alert-info">
+        Bạn chưa có đơn hàng nào.
+      </div>
+
+      <div class="card mb-3" v-for="order in orders" :key="order.id">
+        <div class="card-header d-flex justify-content-between flex-wrap gap-2">
+          <span>Đơn hàng #{{ order.id }}</span>
+          <span class="badge bg-primary">{{ formatStatus(order.status) }}</span>
+        </div>
+        <div class="card-body">
+          <p class="mb-1">
+            <strong>Ngày đặt:</strong> {{ formatDate(order.orderDate) }}
+          </p>
+          <p class="mb-1">
+            <strong>Người nhận:</strong> {{ order.customerName || '-' }} - {{
+            order.customerPhone || '-' }}
+          </p>
+          <p class="mb-1">
+            <strong>Email:</strong> {{ order.customerEmail || '-' }}
+          </p>
+          <p class="mb-1">
+            <strong>Giao hàng:</strong> {{ order.shippingAddress || '-' }}
+          </p>
+          <p class="mb-2">
+            <strong>Thanh toán:</strong> {{
+            formatPaymentMethod(order.paymentMethod) }}
+          </p>
+
+          <div class="table-responsive">
+            <table class="table table-sm">
+              <thead>
+                <tr>
+                  <th>Sản phẩm</th>
+                  <th>Số lượng</th>
+                  <th>Đơn giá</th>
+                  <th>Thành tiền</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="item in order.orderItems" :key="item.id">
+                  <td>{{ item.phone ? item.phone.name : 'Không rõ' }}</td>
+                  <td>{{ item.quantity }}</td>
+                  <td>{{ formatPriceVND(item.price) }}</td>
+                  <td>{{ formatPriceVND(item.totalPrice) }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h6 class="text-end">
+            Tổng đơn hàng: {{ formatPriceVND(order.totalPrice) }}
+          </h6>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.0/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.4.0/dist/vue.global.min.js"></script>
+    <script src="/js/orders.js"></script>
+  </body>
+</html>

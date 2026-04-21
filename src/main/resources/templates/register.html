@@ -1,0 +1,122 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Đăng ký - TQM Store</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link href="/css/style.css" rel="stylesheet" />
+  </head>
+  <body class="bg-light">
+    <div class="container my-5">
+      <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+          <div class="card shadow">
+            <div class="card-header bg-dark text-white text-center">
+              <h3 class="mb-0">
+                <i class="fas fa-mobile-alt"></i> Tạo tài khoản
+              </h3>
+            </div>
+            <div class="card-body">
+              <form id="registerForm" @submit.prevent="registerUser">
+                <div class="mb-3">
+                  <label for="username" class="form-label">Tên đăng nhập</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="username"
+                    v-model="formData.username"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="email" class="form-label">Email</label>
+                  <input
+                    type="email"
+                    class="form-control"
+                    id="email"
+                    v-model="formData.email"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="fullName" class="form-label">Họ và tên</label>
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="fullName"
+                    v-model="formData.fullName"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="password" class="form-label">Mật khẩu</label>
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="password"
+                    v-model="formData.password"
+                    required
+                  />
+                </div>
+                <div class="mb-3">
+                  <label for="confirmPassword" class="form-label"
+                    >Xác nhận mật khẩu</label
+                  >
+                  <input
+                    type="password"
+                    class="form-control"
+                    id="confirmPassword"
+                    v-model="formData.confirmPassword"
+                    required
+                  />
+                </div>
+                <div
+                  v-if="errorMessage"
+                  class="alert alert-danger"
+                  role="alert"
+                >
+                  {{ errorMessage }}
+                </div>
+                <div
+                  v-if="successMessage"
+                  class="alert alert-success"
+                  role="alert"
+                >
+                  {{ successMessage }}
+                </div>
+                <button
+                  type="submit"
+                  class="btn btn-primary w-100 mb-3"
+                  :disabled="loading"
+                >
+                  <span
+                    v-if="loading"
+                    class="spinner-border spinner-border-sm me-2"
+                  ></span>
+                  Đăng ký
+                </button>
+              </form>
+              <hr />
+              <p class="text-center mb-0">
+                Đã có tài khoản? <a href="/login">Đăng nhập tại đây</a>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.6.0/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3.4.0/dist/vue.global.min.js"></script>
+    <script src="/js/register.js"></script>
+  </body>
+</html>

@@ -1,0 +1,259 @@
+<!doctype html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tài Khoản Của Tôi - TQM Store</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link href="/css/style.css" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+      <div class="container-fluid px-4">
+        <a class="navbar-brand" href="/">
+          <i class="fas fa-smartphone"></i> TQM Store
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="/">🏠 Trang chủ</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/cart">
+                <i class="fas fa-shopping-cart"></i> Giỏ hàng
+              </a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link active" href="/account">
+                <i class="fas fa-user-circle"></i> Tài Khoản
+              </a>
+            </li>
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <a class="nav-link" href="/orders">📦 Đơn hàng</a>
+            </li>
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <form action="/logout" method="post" class="d-inline">
+                <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                <button class="nav-link btn btn-link text-decoration-none" type="submit">🚪 Đăng xuất</button>
+              </form>
+            </li>
+            <li class="nav-item" sec:authorize="isAnonymous()">
+              <a class="nav-link" href="/login">🔐 Đăng nhập</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container py-5">
+      <div class="row">
+        <div class="col-lg-3 mb-4" sec:authorize="isAuthenticated()">
+          <!-- Sidebar Menu -->
+          <div class="list-group">
+            <a href="#profile-section" class="list-group-item list-group-item-action active" aria-current="true">
+              <i class="fas fa-user"></i> Thông Tin Cá Nhân
+            </a>
+            <a href="#password-section" class="list-group-item list-group-item-action">
+              <i class="fas fa-lock"></i> Đổi Mật Khẩu
+            </a>
+            <a href="/orders" class="list-group-item list-group-item-action">
+              <i class="fas fa-shopping-bag"></i> Đơn Hàng Của Tôi
+            </a>
+          </div>
+        </div>
+
+        <div class="col-lg-9" sec:authorize="isAuthenticated()">
+          <!-- Profile Section -->
+          <div id="profile-section" class="card mb-4">
+            <div class="card-header bg-primary text-white">
+              <h5 class="mb-0"><i class="fas fa-user-circle"></i> Thông Tin Cá Nhân</h5>
+            </div>
+            <div class="card-body">
+              <form id="profileForm" class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label">Tên Người Dùng</label>
+                  <input type="text" class="form-control" id="username" readonly>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Email</label>
+                  <input type="email" class="form-control" id="email" placeholder="you@example.com">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Họ Và Tên</label>
+                  <input type="text" class="form-control" id="fullname" placeholder="Nguyễn Văn A">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Số Điện Thoại</label>
+                  <input type="tel" class="form-control" id="phone" placeholder="09xxxxxxxx">
+                </div>
+                <div class="col-12">
+                  <label class="form-label">Địa Chỉ</label>
+                  <textarea class="form-control" id="address" rows="3" placeholder="Địa chỉ nhà bạn"></textarea>
+                </div>
+                <div class="col-12">
+                  <button type="button" class="btn btn-primary" onclick="updateProfile()">
+                    <i class="fas fa-save"></i> Lưu Thay Đổi
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Password Change Section -->
+          <div id="password-section" class="card">
+            <div class="card-header bg-warning text-dark">
+              <h5 class="mb-0"><i class="fas fa-lock"></i> Đổi Mật Khẩu</h5>
+            </div>
+            <div class="card-body">
+              <form id="passwordForm" class="row g-3">
+                <div class="col-12">
+                  <label class="form-label">Mật Khẩu Hiện Tại</label>
+                  <input type="password" class="form-control" id="currentPassword" placeholder="Nhập mật khẩu hiện tại" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Mật Khẩu Mới</label>
+                  <input type="password" class="form-control" id="newPassword" placeholder="Nhập mật khẩu mới" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label">Xác Nhận Mật Khẩu Mới</label>
+                  <input type="password" class="form-control" id="confirmPassword" placeholder="Xác nhận mật khẩu mới" required>
+                </div>
+                <div class="col-12">
+                  <button type="button" class="btn btn-warning" onclick="changePassword()">
+                    <i class="fas fa-key"></i> Đổi Mật Khẩu
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12" sec:authorize="isAnonymous()">
+          <div class="alert alert-info" role="alert">
+            <h4 class="alert-heading"><i class="fas fa-info-circle"></i> Vui Lòng Đăng Nhập</h4>
+            <p>Bạn cần đăng nhập để truy cập trang Tài Khoản. <a href="/login" class="alert-link">Đăng nhập ngay</a></p>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Premium Footer -->
+    <footer class="py-5 mt-5 bg-light">
+      <div class="container-fluid px-4">
+        <div class="row">
+          <div class="col-md-3 mb-4">
+            <h5><i class="fas fa-store"></i> TQM Store</h5>
+            <p class="text-muted small">Cửa hàng điện thoại cao cấp hàng đầu với sản phẩm chính hãng.</p>
+          </div>
+          <div class="col-md-3 mb-4">
+            <h5>🛍️ Mua Sắm</h5>
+            <ul class="list-unstyled">
+              <li><a href="/">Trang chủ</a></li>
+              <li><a href="/#products">Sản phẩm</a></li>
+              <li><a href="/cart">Giỏ hàng</a></li>
+            </ul>
+          </div>
+          <div class="col-md-3 mb-4">
+            <h5>👤 Tài Khoản</h5>
+            <ul class="list-unstyled">
+              <li><a href="/login">Đăng nhập</a></li>
+              <li><a href="/register">Đăng ký</a></li>
+              <li sec:authorize="isAuthenticated()"><a href="/orders">Đơn hàng của tôi</a></li>
+            </ul>
+          </div>
+          <div class="col-md-3 mb-4">
+            <h5>📞 Liên Hệ</h5>
+            <ul class="list-unstyled">
+              <li><i class="fas fa-phone"></i> 0123 456 789</li>
+              <li><i class="fas fa-envelope"></i> support@tqmstore.com</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // Load user profile on page load
+      document.addEventListener('DOMContentLoaded', function() {
+        loadUserProfile();
+        setupSidebarNavigation();
+      });
+
+      function loadUserProfile() {
+        // Get current user info from localStorage or API
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || {};
+        document.getElementById('username').value = currentUser.username || '';
+        document.getElementById('email').value = currentUser.email || '';
+        document.getElementById('fullname').value = currentUser.fullname || '';
+        document.getElementById('phone').value = currentUser.phone || '';
+        document.getElementById('address').value = currentUser.address || '';
+      }
+
+      function updateProfile() {
+        const formData = {
+          email: document.getElementById('email').value,
+          fullname: document.getElementById('fullname').value,
+          phone: document.getElementById('phone').value,
+          address: document.getElementById('address').value
+        };
+
+        // Save to localStorage for demo
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || {};
+        Object.assign(currentUser, formData);
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+        alert('✅ Thông tin cá nhân đã được cập nhật thành công!');
+      }
+
+      function changePassword() {
+        const currentPassword = document.getElementById('currentPassword').value;
+        const newPassword = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+
+        if (!currentPassword || !newPassword || !confirmPassword) {
+          alert('❌ Vui lòng điền đầy đủ tất cả các trường!');
+          return;
+        }
+
+        if (newPassword !== confirmPassword) {
+          alert('❌ Mật khẩu mới không trùng khớp!');
+          return;
+        }
+
+        if (newPassword.length < 6) {
+          alert('❌ Mật khẩu mới phải có ít nhất 6 ký tự!');
+          return;
+        }
+
+        // Save new password to localStorage for demo
+        const currentUser = JSON.parse(localStorage.getItem('currentUser')) || {};
+        if (currentUser.password !== currentPassword) {
+          alert('❌ Mật khẩu hiện tại không chính xác!');
+          return;
+        }
+
+        currentUser.password = newPassword;
+        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+
+        alert('✅ Mật khẩu đã được thay đổi thành công!');
+        document.getElementById('passwordForm').reset();
+      }
+
+      function setupSidebarNavigation() {
+        document.querySelectorAll('.list-group-item').forEach(item => {
+          item.addEventListener('click', function() {
+            document.querySelectorAll('.list-group-item').forEach(i => i.classList.remove('active'));
+            this.classList.add('active');
+          });
+        });
+      }
+    </script>
+  </body>
+</html>

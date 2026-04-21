@@ -1,0 +1,192 @@
+<!doctype html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Dashboard - TQM Store</title>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link href="/css/style.css" rel="stylesheet" />
+    <style>
+      .admin-sidebar {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        min-height: 100vh;
+      }
+      .admin-sidebar .list-group-item {
+        background: transparent !important;
+        border: none;
+        padding: 12px 15px;
+        margin-bottom: 5px;
+      }
+      .admin-sidebar a {
+        color: rgba(255,255,255,0.8);
+        transition: all 0.3s ease;
+        font-weight: 500;
+      }
+      .admin-sidebar a:hover {
+        color: white;
+        padding-left: 20px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 8px;
+      }
+      .stat-card {
+        border-radius: 12px;
+        border: none;
+        overflow: hidden;
+      }
+      .stat-card h5 {
+        font-size: 0.9rem;
+        font-weight: 600;
+        opacity: 0.9;
+      }
+      .stat-card .card-text {
+        font-size: 2rem;
+        font-weight: 800;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);">
+      <div class="container-fluid px-4">
+        <a class="navbar-brand" href="/">
+          <i class="fas fa-smartphone"></i> <strong>TQM Store Admin</strong>
+        </a>
+        <div class="collapse navbar-collapse">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="/"><i class="fas fa-home"></i> Trang chủ</a>
+            </li>
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <span class="nav-link">
+                <i class="fas fa-user-circle"></i> 
+                <span sec:authentication="name"></span>
+              </span>
+            </li>
+            <li class="nav-item" sec:authorize="isAuthenticated()">
+              <form action="/logout" method="post" class="d-inline">
+                <input type="hidden" name="_csrf" th:value="${_csrf.token}" />
+                <button
+                  class="nav-link btn btn-link text-decoration-none"
+                  type="submit"
+                >
+                  <i class="fas fa-sign-out-alt"></i> Đăng xuất
+                </button>
+              </form>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Sidebar & Content -->
+    <div class="container-fluid" style="display: flex; min-height: calc(100vh - 60px);">
+      <!-- Sidebar -->
+      <div class="admin-sidebar p-4" style="width: 250px; overflow-y: auto;">
+        <h5 class="mb-4 text-white"><i class="fas fa-cog"></i> Quản Lý</h5>
+        <ul class="list-group list-group-flush">
+          <li class="list-group-item">
+            <a href="/admin" class="text-decoration-none">
+              <i class="fas fa-chart-pie"></i> Bảng Điều Khiển
+            </a>
+          </li>
+          <li class="list-group-item">
+            <a href="/admin/products" class="text-decoration-none">
+              <i class="fas fa-box"></i> Sản Phẩm
+            </a>
+          </li>
+          <li class="list-group-item">
+            <a href="/admin/users" class="text-decoration-none">
+              <i class="fas fa-users"></i> Khách Hàng
+            </a>
+          </li>
+          <li class="list-group-item">
+            <a href="/admin/orders" class="text-decoration-none">
+              <i class="fas fa-clipboard-list"></i> Đơn Hàng
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Main Content -->
+      <div class="flex-grow-1 p-5" style="background-color: #f8fafc; overflow-y: auto;">
+          <div class="mb-5">
+            <h2 class="section-title">
+              <i class="fas fa-tachometer-alt"></i> 
+              <span class="section-title-accent">Bảng Điều Khiển</span>
+            </h2>
+            <p class="text-secondary">Quản lý toàn bộ hệ thống cửa hàng điện thoại</p>
+          </div>
+
+          <div class="row mb-5 g-4">
+            <div class="col-md-4">
+              <div class="card stat-card shadow-sm" style="background: linear-gradient(135deg, #1a56db 0%, #0ea5e9 100%); color: white; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 25px -5px rgba(0, 0, 0, 0.2)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <h5 class="card-title">📱 Sản phẩm</h5>
+                      <p class="card-text" th:text="${totalProducts}"></p>
+                    </div>
+                    <i class="fas fa-box fa-2x" style="opacity: 0.3;"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card stat-card shadow-sm" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 25px -5px rgba(0, 0, 0, 0.2)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <h5 class="card-title">👥 Khách hàng</h5>
+                      <p class="card-text" th:text="${totalUsers}"></p>
+                    </div>
+                    <i class="fas fa-users fa-2x" style="opacity: 0.3;"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="card stat-card shadow-sm" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-8px)'; this.style.boxShadow='0 20px 25px -5px rgba(0, 0, 0, 0.2)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'">
+                <div class="card-body">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <h5 class="card-title">📦 Đơn hàng</h5>
+                      <p class="card-text" th:text="${totalOrders}"></p>
+                    </div>
+                    <i class="fas fa-clipboard-list fa-2x" style="opacity: 0.3;"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <h5 class="card-title">Chào mừng đến Admin Panel</h5>
+              <p class="card-text">
+                Sử dụng menu bên trái để quản lý sản phẩm, khách hàng và đơn
+                hàng.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
